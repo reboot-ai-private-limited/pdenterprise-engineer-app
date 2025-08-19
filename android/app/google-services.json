@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "711093176799",
+    "project_id": "pdenterprise-engineer",
+    "storage_bucket": "pdenterprise-engineer.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:711093176799:android:0f25ad7dda04c521c91c6a",
+        "android_client_info": {
+          "package_name": "com.pdenterprise"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAuVHs-8WOXVQ2PhPba9LIlmVqPCkthefA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
