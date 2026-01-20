@@ -1,4 +1,4 @@
-import { View, TouchableOpacity, Alert } from 'react-native';
+import { View, TouchableOpacity, Alert, Text } from 'react-native';
 import React from 'react';
 import Logo from '../../icons/Logo';
 import Bell from '../../icons/Bell';
@@ -17,6 +17,8 @@ const TopHeader = () => {
 
   const nav = useNavigation<NavigationProp<any>>();
 
+  const regex = /^[A-Z\s]+(?=\s-\s|\s\d|$)/;
+
   async function handelLogout() {
     try {
       await UPDATE_ENGINEER(user._id, ' ');
@@ -34,7 +36,14 @@ const TopHeader = () => {
   return (
     <>
       <View className="flex-row items-center justify-between mx-5 my-4">
-        <Logo />
+        <View className="gap-2">
+          <Logo />
+          <Text className="text-custom-black text-lg font-semibold">
+            {user.engineername.match(regex)
+              ? user.engineername.match(regex)[0].trim()
+              : 'Engineer'}
+          </Text>
+        </View>
         <View className="flex-row items-center gap-2">
           <TouchableOpacity
             className="bg-custom-black p-1.5 rounded-full flex-row items-center justify-center"

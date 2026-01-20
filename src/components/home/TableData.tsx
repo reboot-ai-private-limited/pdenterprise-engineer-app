@@ -8,17 +8,22 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import Copy from '../../icons/Copy';
 import Pencil from '../../icons/Pencil';
 import Eye from '../../icons/Eye';
+import Location from '../../icons/Location';
+import { useCurrentLocation } from '../../hooks/useCurrentLocation';
+import { UPDATE_CALL } from '../../actions/callActions';
 
 const TableData = ({
   item,
   columnWidths,
   active,
   setActive,
+  refresh,
 }: {
   item: any;
   columnWidths: { [key: string]: number };
   active: string;
   setActive: (id: string) => void;
+  refresh?: () => void;
 }) => {
   const nav = useNavigation<NativeStackNavigationProp<any>>();
 
@@ -28,6 +33,33 @@ const TableData = ({
 
     Clipboard.setString(leadText);
     Alert.alert('Copied!', 'Text has been copied to your clipboard.');
+  };
+
+  const handleUpdateLocation = async () => {
+    try {
+      const myLoc = await useCurrentLocation();
+      const { latitude, longitude } = myLoc.coords;
+
+      if (!latitude || !longitude) {
+        Alert.alert('Error', 'Unable to get your location. Please try again.');
+        return;
+      }
+
+      const { success } = await UPDATE_CALL(item._id, {
+        check_in_location: JSON.stringify({ latitude, longitude }),
+      });
+
+      if (success) {
+        Alert.alert('Success', 'Location updated successfully.');
+        refresh?.();
+      }
+    } catch (error) {
+      console.log(error);
+      Alert.alert(
+        'Error',
+        error instanceof Error ? error.message : 'Unknown error occurred',
+      );
+    }
   };
 
   return (
@@ -43,6 +75,13 @@ const TableData = ({
               className="flex-row gap-1.5 items-center"
               style={{ width: columnWidths[col.key] || col.minWidth }}
             >
+              <TouchableOpacity
+                className="bg-custom-black p-1.5 rounded-full flex-row items-center justify-center"
+                onPress={handleUpdateLocation}
+              >
+                <Location width={16} height={16} />
+              </TouchableOpacity>
+              <Text>|</Text>
               <TouchableOpacity
                 className="bg-custom-black p-1.5 rounded-full flex-row items-center justify-center"
                 onPress={handleCopy}

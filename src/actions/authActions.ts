@@ -19,6 +19,26 @@ export async function LOG_IN({
   }
 }
 
+export async function LOG_IN_WITH_OTP({
+  mobile,
+  otp,
+}: {
+  mobile: string;
+  otp: string;
+}) {
+  try {
+    const { data } = await api.post('/enginnerdetails/login-with-otp', {
+      emailOrPhone: mobile,
+      otp,
+    });
+    console.log(data);
+    return { success: true, data };
+  } catch (error) {
+    console.log(error);
+    return { success: false, data: null };
+  }
+}
+
 export async function GET_CURRENT_USER(id: string) {
   try {
     const { data } = await api.get(`/enginnerdetails/get/${id}`);

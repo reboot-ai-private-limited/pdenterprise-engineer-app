@@ -25,6 +25,7 @@
     "nativewind": "^4.1.23",
     "react": "19.1.0",
     "react-native": "0.80.2",
+    "react-native-geolocation-service": "^5.3.1",
     "react-native-reanimated": "^4.0.1",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "^4.13.1",
@@ -32,7 +33,7 @@
     "react-native-svg": "^15.12.0",
     "react-native-video": "^6.16.1",
     "react-native-video-player": "^0.16.3",
-    "react-native-worklets": "^0.4.0"
+    "react-native-worklets": "^0.5.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

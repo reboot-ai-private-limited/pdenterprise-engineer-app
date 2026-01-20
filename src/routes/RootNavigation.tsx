@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import HomeScreens from '../screens/HomeScreens';
 import CallViewScreen from '../screens/CallViewScreen';
 import CallEditScreen from '../screens/CallEditScreen';
+import CallAddScreen from '../screens/CallAddScreen';
 
 const RootNavigation = () => {
   const { isAuthenticated, isLoading } = useAuth(); // Use the useAuth hook
@@ -39,6 +40,7 @@ const RootNavigation = () => {
             }}
           />
           <Stack.Screen name="CallEdit" component={CallEditScreen} />
+          <Stack.Screen name="CallAdd" component={CallAddScreen} />
         </Stack.Group>
       ) : (
         // If not authenticated, show the Login page

@@ -1,98 +1,209 @@
-import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
-import React from 'react';
-import Eye from '../../icons/Eye';
-import EyeSlash from '../../icons/EyeSlash';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
+import React, { useEffect, useState } from 'react';
+
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../../hooks/useAuth';
-import { LOG_IN, UPDATE_ENGINEER } from '../../actions/authActions';
+import {
+  LOG_IN_WITH_OTP,
+  UPDATE_ENGINEER,
+} from '../../actions/authActions';
 import messaging from '@react-native-firebase/messaging';
+import { CALL_LOGIN_OTP, RESEND_LOGIN_OTP } from '../../actions/otpAction';
 import Loader from '../../ui/Loader';
 
 const LoginForm = () => {
-  const [mobile, setMobile] = React.useState('');
-  const [password, setPassword] = React.useState('');
-  const [showPassword, setShowPassword] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
+  const [step, setStep] = useState<'mobile' | 'otp'>('mobile');
+  const [mobile, setMobile] = useState('');
+  const [otp, setOtp] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const nav = useNavigation<NativeStackNavigationProp<any>>();
 
   const { login } = useAuth();
 
-  const handleLogin = async () => {
-    try {
-      if (!mobile || !password) {
-        return Alert.alert('Error', 'Please enter mobile number and password.');
-      }
-      setLoading(true);
-      const { success, data } = await LOG_IN({ mobile, password });
+  // Timer state (600 seconds = 10 minutes)
+  const [timer, setTimer] = useState(600);
+  const [isTimerActive, setIsTimerActive] = useState(false);
 
-      if (!success) {
-        return Alert.alert('Error', 'Failed to login. Please try again.');
-      }
-      const fcmToken = await messaging().getToken();
-      await Promise.all([
-        login({ user: data.user, token: data.token }),
-        UPDATE_ENGINEER(data.user._id, fcmToken),
-      ]);
-      nav.navigate('Home');
-    } catch (error) {
-      console.log(error);
+  // Timer logic
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isTimerActive && timer > 0) {
+      interval = setInterval(() => {
+        setTimer(prev => prev - 1);
+      }, 1000);
+    } else if (timer === 0) {
+      setIsTimerActive(false);
+    }
+    return () => clearInterval(interval);
+  }, [isTimerActive, timer]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
+
+  const handleSendOTP = async () => {
+    if (mobile.length < 10) {
+      Alert.alert('Error', 'Please enter a valid mobile number');
+      return;
+    }
+
+    setLoading(true);
+    const res = await CALL_LOGIN_OTP({ mobile });
+    setLoading(false);
+
+    if (res.success) {
+      console.log(res.data);
+      setStep('otp');
+      setTimer(600); // Reset to 10 mins
+      setIsTimerActive(true);
+    } else {
+      Alert.alert('Error', 'Failed to send OTP. Please try again.');
+    }
+  };
+
+  const handleVerifyOTP = async () => {
+    if (otp.length < 4) {
+      Alert.alert('Error', 'Please enter a valid OTP');
+      return;
+    }
+
+    setLoading(true);
+    const { success, data } = await LOG_IN_WITH_OTP({ mobile, otp });
+    setLoading(false);
+
+    if (!success) {
       return Alert.alert('Error', 'Failed to login. Please try again.');
-    } finally {
-      setLoading(false);
+    }
+    const fcmToken = await messaging().getToken();
+    await Promise.all([
+      login({ user: data.user, token: data.token }),
+      UPDATE_ENGINEER(data.user._id, fcmToken),
+    ]);
+    nav.navigate('Home');
+  };
+
+  const handleResend = async () => {
+    setLoading(true);
+    const res = await RESEND_LOGIN_OTP({ mobile });
+    setLoading(false);
+
+    if (res.success) {
+      setTimer(600);
+      setIsTimerActive(true);
+      Alert.alert('Success', 'OTP Resent successfully');
     }
   };
 
   return (
-    <View className="items-stretch justify-center gap-3 w-full">
-      <View className="gap-1">
-        <Text className="text-custom-black font-medium text-lg">
-          Mobile No.
-        </Text>
-        <TextInput
-          className="border border-custom-black bg-white/10 rounded-md p-2 text-base text-custom-black"
-          placeholder="Mobile No"
-          inputMode="tel"
-          placeholderTextColor="#444444"
-          keyboardType="phone-pad"
-          maxLength={10}
-          value={mobile}
-          onChangeText={(text: string) => setMobile(text)}
-        />
+    <KeyboardAvoidingView
+      className="items-stretch w-full"
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <View className="items-stretch justify-center gap-3 ">
+        {/* Header */}
+
+        {step === 'mobile' ? (
+          /* Step 1: Mobile Input */
+          <View>
+            <Text className="text-gray-500 mb-2">
+              Enter your mobile number to receive an OTP
+            </Text>
+            <TextInput
+              className="border border-gray-300 rounded-lg p-2 mb-4 text-lg"
+              placeholder="Mobile Number"
+              keyboardType="phone-pad"
+              placeholderTextColor="#444444"
+              value={mobile}
+              onChangeText={setMobile}
+              maxLength={15}
+            />
+            <TouchableOpacity
+              onPress={handleSendOTP}
+              disabled={loading}
+              className={`py-2 px-3 rounded-lg ${loading ? 'bg-blue-300' : 'bg-blue-600'}`}
+            >
+              {loading ? (
+                <Loader color="white" />
+              ) : (
+                <Text className="text-white text-center font-bold text-lg">
+                  Send OTP
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        ) : (
+          /* Step 2: OTP Input */
+          <View>
+            <Text className="text-gray-500 mb-2">
+              Enter the OTP sent to <Text className="font-bold">{mobile}</Text>
+            </Text>
+            <TextInput
+              className="border border-gray-300 rounded-lg p-4 mb-2 text-lg text-center tracking-[10px]"
+              placeholder="000000"
+              placeholderTextColor="#444444"
+              keyboardType="number-pad"
+              value={otp}
+              onChangeText={setOtp}
+              maxLength={6}
+            />
+
+            <View className="flex-row justify-between items-center mb-6">
+              <Text className="text-gray-400">
+                Expires in:{' '}
+                <Text className="text-red-500 font-medium">
+                  {formatTime(timer)}
+                </Text>
+              </Text>
+              <TouchableOpacity
+                onPress={handleResend}
+                disabled={loading || timer > 540}
+              >
+                <Text
+                  className={`${timer > 540 ? 'text-gray-300' : 'text-blue-600'} font-bold`}
+                >
+                  Resend OTP
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              onPress={handleVerifyOTP}
+              disabled={loading}
+              className={`py-4 rounded-lg ${loading ? 'bg-green-300' : 'bg-green-600'}`}
+            >
+              {loading ? (
+                <Loader color="white" />
+              ) : (
+                <Text className="text-white text-center font-bold text-lg">
+                  Confirm Login
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setStep('mobile')}
+              className="mt-4"
+            >
+              <Text className="text-center text-gray-500">
+                Change Mobile Number
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
-      <View className="gap-1">
-        <Text className="text-custom-black font-medium text-lg">Password</Text>
-        <View className="border border-custom-black bg-white/10 rounded-md px-2 flex-row items-center">
-          <TextInput
-            className=" text-base flex-1 text-custom-black"
-            placeholder="Password"
-            placeholderTextColor="#444444"
-            inputMode="text"
-            keyboardType="default"
-            secureTextEntry={!showPassword}
-            value={password}
-            onChangeText={(text: string) => setPassword(text)}
-          />
-          <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-            {showPassword ? (
-              <Eye width={24} height={24} />
-            ) : (
-              <EyeSlash width={24} height={24} />
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
-      <TouchableOpacity
-        className="bg-custom-black  rounded-md py-2 px-3 flex-row items-center justify-center gap-1"
-        onPress={handleLogin}
-      >
-        {loading && <Loader size="small" color="white" />}
-        <Text className="text-white font-medium font-be-vietnam-pro-500">
-          Submit
-        </Text>
-      </TouchableOpacity>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

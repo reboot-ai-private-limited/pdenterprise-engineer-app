@@ -10,6 +10,11 @@ import TableData from '../components/home/TableData';
 import Loader from '../ui/Loader';
 import columnConfig from '../config/tableColumn.config';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
+import FABBtn from '../ui/FABBtn';
+import Animated, {
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from 'react-native-reanimated';
 
 const HomeScreens = () => {
   const [loading, setLoading] = useState(false);
@@ -22,6 +27,7 @@ const HomeScreens = () => {
   const [endCallDate, setEndCallDate] = useState<Date | null>(null);
   const [searchFilter, setSearchFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [isSearched, setIsSearched] = useState(false);
 
   const [active, setActive] = useState('');
 
@@ -53,10 +59,14 @@ const HomeScreens = () => {
           productNames,
         });
         if (success) {
-          const filteredCalls = data.data.filter(
-            (call: any) =>
-              call.jobStatus !== 'CLOSED' && call.jobStatus !== 'CANCEL',
-          );
+          const filteredCalls = isSearched
+            ? data.data
+            : data.data.filter(
+                (call: any) =>
+                  call.jobStatus !== 'CLOSED' &&
+                  call.jobStatus !== 'CANCEL' &&
+                  call.jobStatus !== 'Pending',
+              );
           if (currentPage === 1) {
             setAllCalls(filteredCalls);
           } else {
@@ -80,6 +90,12 @@ const HomeScreens = () => {
       currentPage,
     ],
   );
+
+  const scrollOffset = useSharedValue(0);
+
+  const scrollHandler = useAnimatedScrollHandler(event => {
+    scrollOffset.value = event.contentOffset.y;
+  });
 
   useEffect(() => {
     load();
@@ -125,7 +141,7 @@ const HomeScreens = () => {
   );
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-white relative">
       <TopHeader />
       <HomeFilter
         productName={productNames}
@@ -138,6 +154,7 @@ const HomeScreens = () => {
         endCallDate={endCallDate}
         setSearchFilter={setSearchFilter}
         searchFilter={searchFilter}
+        setIsSearched={setIsSearched}
       />
       <DataTable columnWidths={calculatedColumnWidths}>
         {allCalls.length <= 0 ? (
@@ -147,14 +164,16 @@ const HomeScreens = () => {
             </Text>
           </View>
         ) : (
-          <FlatList
+          <Animated.FlatList
             data={allCalls}
+            onScroll={scrollHandler}
             renderItem={({ item }) => (
               <TableData
                 columnWidths={calculatedColumnWidths}
                 item={item}
                 active={active}
                 setActive={setActive}
+                refresh={load}
               />
             )}
             keyExtractor={(item: any) => item._id}
@@ -190,6 +209,7 @@ const HomeScreens = () => {
           />
         )}
       </DataTable>
+      <FABBtn scrollOffset={scrollOffset} />
     </View>
   );
 };

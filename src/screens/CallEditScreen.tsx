@@ -8,7 +8,7 @@ import {
   Alert,
   Image,
 } from 'react-native';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import {
   GET_CALL_ADD_FILTER,
@@ -66,21 +66,6 @@ const CallEditScreen = () => {
   const [openGddate, setOpenGddate] = useState(false);
   const [serviceImages, setServiceImages] = useState<any>([]);
   const [loading, setLoading] = useState(false);
-
-  const [videoToggle, setVideoToggle] = useState(false);
-
-  const videoRefs = useRef<any>({});
-
-  const toggleFullscreen = async (index: number) => {
-    const videoRef = videoRefs.current[index];
-    if (videoRef) {
-      if (videoRef.presentFullscreenPlayer) {
-        await videoRef.setFullScreen(true);
-      } else {
-        Alert.alert('Error', 'Fullscreen not supported on this device.');
-      }
-    }
-  };
 
   const {
     params: { id },
@@ -145,7 +130,14 @@ const CallEditScreen = () => {
       const data = await GET_CALL_ADD_FILTER();
       if (!data.success) return;
       setBrands(data.data?.brands);
-      setJobStatus(data.data?.status);
+      setJobStatus(
+        data.data?.status.filter(
+          (item: any) =>
+            item.jobstatusName !== 'CLOSED' &&
+            item.jobstatusName !== 'CANCEL' &&
+            item.jobstatusName !== 'Pending',
+        ),
+      );
       setWarrantyTerms(data.data?.warrenty);
       setServiceTypes(data.data?.service);
       setAllProducts(data.data?.products);
@@ -164,6 +156,14 @@ const CallEditScreen = () => {
 
   async function handleDocumentPicker() {
     try {
+      if (serviceImages.length > 0) {
+        for (const image of serviceImages) {
+          if (image.hasOwnProperty('uri')) {
+            Alert.alert('Error', 'Please upload all the files before add new.');
+            return; // This return now correctly exits the handleDocumentPicker function
+          }
+        }
+      }
       const [result] = await pick({
         mode: 'open',
       });
@@ -209,9 +209,8 @@ const CallEditScreen = () => {
     }
   }
 
-  async function handleUpdateCall() {
+  async function addCallFiles() {
     try {
-      setLoading(true);
       const formData = new FormData();
 
       if (serviceImages.length === 0) {
@@ -235,7 +234,37 @@ const CallEditScreen = () => {
         }
       }
 
-      await UPDATE_CALL_IMAGES(id, formData);
+      const { success } = await UPDATE_CALL_IMAGES(id, formData);
+
+      if (success) {
+        Alert.alert(
+          'Success',
+          'Service Completation files updated successfully.',
+        );
+        await load();
+      }
+    } catch (error) {
+      console.log(error);
+      Alert.alert(
+        'Error',
+        'Failed to update Service Completation files. Please try again.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleUpdateCall() {
+    try {
+      if (serviceImages.length > 0) {
+        for (const image of serviceImages) {
+          if (image.hasOwnProperty('uri')) {
+            Alert.alert('Error', 'Please upload all the files before update.');
+            return; // This return now correctly exits the handleDocumentPicker function
+          }
+        }
+      }
+      setLoading(true);
 
       const { success } = await UPDATE_CALL(id, {
         callDate: callDate
@@ -305,6 +334,7 @@ const CallEditScreen = () => {
           receivefromEngineer && receivefromEngineer.trim()
             ? parseInt(receivefromEngineer)
             : null,
+        service_images: JSON.stringify(serviceImages),
       });
 
       if (success) {
@@ -697,7 +727,7 @@ const CallEditScreen = () => {
               // Check if the item is a video by its type or secure_url
               const isVideo =
                 image.type?.startsWith('video/') ||
-                (image.secure_url && image.secure_url.endsWith('.mp4'));
+                (image.content_type && image.content_type.startsWith('video/'));
 
               // Determine the correct source, preferring secure_url if available
               const sourceUri = image.secure_url || image.uri;
@@ -729,6 +759,16 @@ const CallEditScreen = () => {
                       style={{ width: vw(40.5), height: vh(20.5) }}
                     />
                   )}
+                  {image.uri && (
+                    <TouchableOpacity
+                      className="bg-blue-600 px-2.5 py-1 rounded-lg absolute left-0 bottom-2 w-full"
+                      onPress={addCallFiles}
+                    >
+                      <Text className="text-white font-medium text-base text-center">
+                        Add
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               );
             })}
@@ -754,7 +794,6 @@ const CallEditScreen = () => {
           display={Platform.OS === 'ios' ? 'spinner' : 'default'} // 'spinner' for iOS, 'default' (calendar) for Android
           onChange={(event: any, selectedDate?: Date) => {
             if (event.type === 'dismissed') {
-              //   setFilterDate(null);
               setCallDate(null);
               setOpenCallDate(false);
               return;
@@ -797,7 +836,6 @@ const CallEditScreen = () => {
           display={Platform.OS === 'ios' ? 'spinner' : 'default'} // 'spinner' for iOS, 'default' (calendar) for Android
           onChange={(event: any, selectedDate?: Date) => {
             if (event.type === 'dismissed') {
-              //   setFilterDate(null);
               setDateofPurchase(null);
               setOpenDateofPurchase(false);
               return;
@@ -841,9 +879,8 @@ const CallEditScreen = () => {
           display={Platform.OS === 'ios' ? 'spinner' : 'default'} // 'spinner' for iOS, 'default' (calendar) for Android
           onChange={(event: any, selectedDate?: Date) => {
             if (event.type === 'dismissed') {
-              //   setFilterDate(null);
-              setFollowupdate(null);
-              setOpenFollowupdate(false);
+              setGddate(null);
+              setOpenGddate(false);
               return;
             }
 

@@ -1,10 +1,4 @@
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Platform,
-} from 'react-native';
+import { View, TextInput, Platform } from 'react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import { GET_CALL_FILTERS } from '../../actions/callActions';
 import { vw } from '../../hooks/useDimesions';
@@ -20,8 +14,7 @@ const HomeFilter = ({
   setEndCallDate,
   searchFilter,
   setSearchFilter,
-  productName,
-  setProductName,
+  setIsSearched,
 }: {
   status: string;
   setStatus: (arg: string) => void;
@@ -33,6 +26,7 @@ const HomeFilter = ({
   setSearchFilter: (arg: string) => void;
   productName: string;
   setProductName: (arg: string) => void;
+  setIsSearched: (arg: boolean) => void;
 }) => {
   const [jobStatus, setJobStatus] = useState([]);
   const [productNames, setProductNames] = useState<any>([]);
@@ -42,7 +36,12 @@ const HomeFilter = ({
   const loadFilters = useCallback(async function () {
     try {
       const data = await GET_CALL_FILTERS();
-      setJobStatus(data.data.jobStatuss);
+      setJobStatus(
+        data.data.jobStatuss.filter(
+          (item: any) =>
+            item !== 'CLOSED' && item !== 'CANCEL' && item !== 'Pending',
+        ),
+      );
       setProductNames(data.data.products);
     } catch (error) {
       console.log(error);
@@ -60,7 +59,10 @@ const HomeFilter = ({
           placeholder="Search by name, contact, model number, serial, parts"
           value={searchFilter}
           placeholderTextColor="#444444"
-          onChangeText={text => setSearchFilter(text)}
+          onChangeText={text => {
+            text.trim() !== '' ? setIsSearched(true) : setIsSearched(false);
+            setSearchFilter(text);
+          }}
           className="bg-white/10 border border-custom-black rounded-2xl text-sm text-custom-black basis-full py-2 px-4"
         />
         {/* <TouchableOpacity

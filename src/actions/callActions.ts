@@ -107,6 +107,7 @@ export async function UPDATE_CALL(id: string, data: any) {
     return { success: false, data: null };
   }
 }
+
 export async function UPDATE_CALL_IMAGES(id: string, data: any) {
   try {
     const response = await api.put(`/calldetails/update/${id}`, data, {
@@ -114,6 +115,16 @@ export async function UPDATE_CALL_IMAGES(id: string, data: any) {
         'Content-Type': 'multipart/form-data',
       },
     });
+    return { success: true, data: response.data };
+  } catch (error) {
+    console.log(error);
+    return { success: false, data: null };
+  }
+}
+
+export async function ADD_NEW_CALL(data: any) {
+  try {
+    const response = await api.post(`/calldetails/create`, data);
     return { success: true, data: response.data };
   } catch (error) {
     console.log(error);
