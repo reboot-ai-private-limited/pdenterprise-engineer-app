@@ -1,4 +1,11 @@
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRoute } from '@react-navigation/native';
 import { GET_CALLS_BY_ID } from '../actions/callActions';
@@ -7,6 +14,10 @@ import useDialer from '../hooks/useDialer';
 import { format } from 'date-fns';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Copy from '../icons/Copy';
+import { useRedirectToMap } from '../hooks/useRedirectToMap';
+import useSaveToGallery from '../hooks/useSaveToGallery';
+import { vw } from '../hooks/useDimesions';
+import Download from '../icons/Download';
 
 const CallViewScreen = () => {
   const [callDetails, setCallDetails] = useState<any>({});
@@ -16,6 +27,10 @@ const CallViewScreen = () => {
   } = useRoute<any>();
 
   const call = useDialer();
+
+  const sendToMap = useRedirectToMap();
+
+  const { downloadAndSave, downloading, progress, error } = useSaveToGallery();
 
   const load = useCallback(
     async function () {
@@ -47,6 +62,13 @@ const CallViewScreen = () => {
 
     Clipboard.setString(leadText);
     Alert.alert('Copied!', 'Text has been copied to your clipboard.');
+  };
+
+  const handleDownload = async (url: string) => {
+    await downloadAndSave(url, {
+      fileName: 'service',
+      saveToGallery: true,
+    });
   };
 
   if (loading) {
@@ -169,6 +191,59 @@ const CallViewScreen = () => {
             &bull; User OD:{' '}
             {callDetails.oduser !== '' ? callDetails.oduser : 'N/A'}
           </Text>
+          <View className="items-center justify-start flex-row gap-2">
+            <Text className="text-custom-black text-base font-semibold ">
+              &bull; Check In Location:{' '}
+            </Text>
+            {callDetails.check_in_location ? (
+              <TouchableOpacity
+                className="flex-row items-center justify-center m-0 p-0"
+                onPress={() =>
+                  sendToMap({
+                    latitude: JSON.parse(callDetails.check_in_location)
+                      ?.latitude,
+                    longitude: JSON.parse(callDetails.check_in_location)
+                      ?.longitude,
+                  })
+                }
+              >
+                <Text className="text-custom-black text-base font-semibold">
+                  View In Map
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <Text className="text-custom-black text-base font-semibold ">
+                N/A
+              </Text>
+            )}
+          </View>
+          <Text className="text-custom-black text-base font-semibold">
+            &bull; Service Images
+          </Text>
+          <View className="flex-row gap-2 flex-wrap justify-between">
+            {callDetails.service_images?.length > 0 ? (
+              callDetails.service_images?.map((image: any, index: number) => (
+                <View className="relative" key={index}>
+                  <Image
+                    source={{ uri: image.secure_url }}
+                    style={{ width: vw(45), height: 150 }}
+                    resizeMode="cover"
+                  />
+                  <TouchableOpacity
+                    disabled={downloading}
+                    className="absolute top-1 right-1 bg-green-500/50 p-1 rounded-full"
+                    onPress={() => handleDownload(image.secure_url)}
+                  >
+                    <Download width={vw(4.5)} height={vw(4.5)} />
+                  </TouchableOpacity>
+                </View>
+              ))
+            ) : (
+              <Text className="text-custom-black text-base font-semibold">
+                No Images Available
+              </Text>
+            )}
+          </View>
         </ScrollView>
       )}
     </View>
