@@ -1,11 +1,16 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./App.tsx', './src/**/*.{js,jsx,ts,tsx}'],
-  presets: [require('nativewind/preset')],
+  content: [
+    "./app/**/*.{js,jsx,ts,tsx}",
+    "./components/**/*.{js,jsx,ts,tsx}",
+    "./ui/**/*.{js,jsx,ts,tsx}",
+    "./icons/**/*.{js,jsx,ts,tsx}",
+  ],
+  presets: [require("nativewind/preset")],
   theme: {
     extend: {
       colors: {
-        'custom-black': '#090909',
+        "custom-black": "#090909",
       },
     },
   },

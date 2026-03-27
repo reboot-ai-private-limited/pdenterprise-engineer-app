@@ -1,0 +1,698 @@
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  Platform,
+  TextInput,
+  Alert,
+} from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import { format } from "date-fns";
+import { useAuth } from "@/hooks/useAuth";
+import { ADD_NEW_CALL, GET_CALL_ADD_FILTER } from "@/actions/callActions";
+import { useRouter } from "expo-router";
+import CustomSelectpicker from "@/ui/CustomSelectpicker";
+import Loader from "@/ui/Loader";
+
+const CallAddScreen = () => {
+  const [brands, setBrands] = useState<any>([]);
+  const [jobStatus, setJobStatus] = useState<any>([]);
+  const [warrantyTerms, setWarrantyTerms] = useState<any>([]);
+  const [serviceTypes, setServiceTypes] = useState<any>([]);
+  const [allProducts, setAllProducts] = useState<any>([]);
+
+  const [callDate, setCallDate] = useState<Date | null>(null);
+  const [visitDate, setVisitDate] = useState<Date | null>(null);
+  const [callNumber, setCallNumber] = useState("");
+  const [customerName, setCustomerName] = useState("");
+  const [address, setAddress] = useState("");
+  const [route, setRoute] = useState("");
+  const [brandName, setBrandName] = useState("");
+  const [warrantyTerm, setWarrantyTerm] = useState("");
+  const [serviceType, setServiceType] = useState("");
+  const [status, setStatus] = useState("");
+  const [contactNumber, setContactNumber] = useState("");
+  const [productsName, setProductsName] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [TAT, setTAT] = useState("");
+  const [remarks, setRemarks] = useState("");
+  const [parts, setParts] = useState("");
+  const [modelNumber, setModelNumber] = useState("");
+  const [iduser, setIduser] = useState("");
+  const [closerCode, setCloserCode] = useState("");
+  const [dateofPurchase, setDateofPurchase] = useState<Date | null>(null);
+  const [oduser, setOduser] = useState("");
+  const [followupdate, setFollowupdate] = useState<Date | null>(null);
+  const [gddate, setGddate] = useState<Date | null>(null);
+  const [receivefromEngineer, setReceivefromEngineer] = useState("");
+
+  const [openCallDate, setOpenCallDate] = useState(false);
+  const [openVisitDate, setOpenVisitDate] = useState(false);
+  const [openDateofPurchase, setOpenDateofPurchase] = useState(false);
+  const [openFollowupdate, setOpenFollowupdate] = useState(false);
+  const [openGddate, setOpenGddate] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const nav = useRouter();
+
+  const { user } = useAuth();
+
+  const loadFilters = useCallback(async function () {
+    try {
+      const data = await GET_CALL_ADD_FILTER();
+      if (!data.success) return;
+      setBrands(data.data?.brands);
+      setJobStatus(
+        data.data?.status.filter(
+          (item: any) =>
+            item.jobstatusName !== "CLOSED" &&
+            item.jobstatusName !== "CANCEL" &&
+            item.jobstatusName !== "Pending",
+        ),
+      );
+      setWarrantyTerms(data.data?.warrenty);
+      setServiceTypes(data.data?.service);
+      setAllProducts(data.data?.products);
+    } catch (error) {
+      console.log(error);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFilters();
+  }, []);
+
+  async function handleAddCall() {
+    try {
+      if (contactNumber.length < 10) {
+        Alert.alert("Error", "Please enter valid customer contact number.");
+        return;
+      }
+
+      if (whatsappNumber.trim() !== "" && whatsappNumber.length < 10) {
+        Alert.alert("Error", "Please enter valid whatsapp number.");
+        return;
+      }
+
+      if (!callDate) {
+        Alert.alert("Error", "Please choose call date.");
+        return;
+      }
+
+      if (brandName.trim() === "") {
+        Alert.alert("Error", "Please select brand name.");
+        return;
+      }
+
+      if (customerName.trim() === "") {
+        Alert.alert("Error", "Please enter customer name.");
+        return;
+      }
+
+      if (productsName.trim() === "") {
+        Alert.alert("Error", "Please select product name.");
+        return;
+      }
+
+      if (warrantyTerm.trim() === "") {
+        Alert.alert("Error", "Please select warrenty term.");
+        return;
+      }
+
+      if (status.trim() === "") {
+        Alert.alert("Error", "Please select job status");
+        return;
+      }
+
+      if (callNumber.trim() === "") {
+        Alert.alert("Error", "Please enter call number.");
+        return;
+      }
+
+      if (serviceType.trim() === "") {
+        Alert.alert("Error", "Please select service type.");
+        return;
+      }
+
+      setLoading(true);
+      const { success } = await ADD_NEW_CALL({
+        callDate: callDate
+          ? new Date(
+              Date.UTC(
+                callDate.getFullYear(),
+                callDate.getMonth(),
+                callDate.getDate(),
+              ),
+            )
+          : null,
+        visitdate: visitDate
+          ? new Date(
+              Date.UTC(
+                visitDate.getFullYear(),
+                visitDate.getMonth(),
+                visitDate.getDate(),
+              ),
+            )
+          : null,
+        callNumber,
+        brandName,
+        customerName,
+        address,
+        route,
+        contactNumber,
+        whatsappNumber,
+        productsName,
+        warrantyTerms: warrantyTerm,
+        engineer: user?._id,
+        TAT: TAT && TAT.trim() ? parseInt(TAT) : 0,
+        serviceType,
+        remarks,
+        parts,
+        jobStatus: status,
+        modelNumber,
+        iduser,
+        closerCode,
+        dateofPurchase: dateofPurchase
+          ? new Date(
+              Date.UTC(
+                dateofPurchase.getFullYear(),
+                dateofPurchase.getMonth(),
+                dateofPurchase.getDate(),
+              ),
+            )
+          : null,
+        oduser,
+        followupdate: followupdate
+          ? new Date(
+              Date.UTC(
+                followupdate.getFullYear(),
+                followupdate.getMonth(),
+                followupdate.getDate(),
+              ),
+            )
+          : null,
+        gddate: gddate
+          ? new Date(
+              Date.UTC(
+                gddate.getFullYear(),
+                gddate.getMonth(),
+                gddate.getDate(),
+              ),
+            )
+          : null,
+        receivefromEngineer:
+          receivefromEngineer && receivefromEngineer.trim()
+            ? parseInt(receivefromEngineer)
+            : null,
+      });
+      if (success) {
+        Alert.alert("Success", "Call updated successfully.");
+        nav.replace("/home?isUpdated=true");
+      } else {
+        throw new Error("Failed to update call.");
+      }
+    } catch (error) {
+      console.log(error);
+      Alert.alert("Error", "Failed to add call. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <>
+      <View className="flex-1 bg-white px-5 py-4 gap-2">
+        <View className="flex-row justify-between items-center mb-4">
+          <TouchableOpacity
+            className="items-center justify-center flex-row"
+            onPress={() => nav.back()}
+          >
+            <Text className="text-custom-black text-3xl font-semibold text-center">
+              &larr;
+            </Text>
+          </TouchableOpacity>
+          <Text className="text-custom-black text-center text-lg font-bold mt-2">
+            Add new Call
+          </Text>
+          <Text />
+        </View>
+        <ScrollView contentContainerClassName="gap-3">
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Call Date
+            </Text>
+            <TouchableOpacity
+              className="border border-custom-black rounded-lg py-1 px-2"
+              onPress={() => setOpenCallDate(true)}
+            >
+              <Text className="text-sm">
+                {callDate
+                  ? format(callDate, "eee do MMM yyyy")
+                  : "Select Call Date"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Visit Date
+            </Text>
+            <TouchableOpacity
+              className="border border-custom-black rounded-lg py-1 px-2"
+              onPress={() => setOpenVisitDate(true)}
+            >
+              <Text className="text-sm">
+                {visitDate
+                  ? format(visitDate, "eee do MMM yyyy")
+                  : "Select Visit Date"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Call Number
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={callNumber}
+              onChangeText={(text) => setCallNumber(text)}
+              placeholder="Enter Call Number"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Brands
+            </Text>
+            <CustomSelectpicker
+              data={[{ label: "Brands", value: "" }].concat(
+                brands.map((brand: any) => ({
+                  label: brand.brandname,
+                  value: brand.brandname,
+                })),
+              )}
+              selectedValue={brandName}
+              onValueChange={(itemValue) => setBrandName(itemValue)}
+              wrapperClassName="bg-white/10 border border-custom-black rounded-lg relative p-2"
+              wrapperTextClassName="text-sm text-custom-black"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Customer Name
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={customerName}
+              onChangeText={(text) => setCustomerName(text)}
+              placeholder="Enter Customer Name"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Customer Address
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={address}
+              onChangeText={(text) => setAddress(text)}
+              placeholder="Enter Customer Address"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">Route</Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={route}
+              onChangeText={(text) => setRoute(text)}
+              placeholder="Enter Route"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Customer Contact Number
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={contactNumber}
+              onChangeText={(text) => setContactNumber(text)}
+              inputMode="tel"
+              maxLength={10}
+              placeholder="Enter Contact Number"
+              keyboardType="phone-pad"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Customer Whatsapp Number
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={whatsappNumber}
+              onChangeText={(text) => setWhatsappNumber(text)}
+              placeholder="Enter WhatsApp Number"
+              inputMode="tel"
+              keyboardType="phone-pad"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Product Name
+            </Text>
+            <CustomSelectpicker
+              data={[{ label: "By Products", value: "" }].concat(
+                allProducts.map((prod: any) => ({
+                  label: prod.productname,
+                  value: prod.productname,
+                })),
+              )}
+              selectedValue={productsName}
+              onValueChange={(itemValue) => setProductsName(itemValue)}
+              wrapperClassName="bg-white/10 border border-custom-black rounded-lg relative p-2"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Warranty Terms
+            </Text>
+            <CustomSelectpicker
+              data={[{ label: "By Warrenty Terms", value: "" }].concat(
+                warrantyTerms.map((wrt: any) => ({
+                  label: wrt.warrantytype,
+                  value: wrt.warrantytype,
+                })),
+              )}
+              selectedValue={warrantyTerm}
+              onValueChange={(itemValue) => setWarrantyTerm(itemValue)}
+              wrapperClassName="bg-white/10 border border-custom-black rounded-lg relative p-2"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">T A T</Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={TAT}
+              onChangeText={(text) => setTAT(text)}
+              placeholder="Enter T A T"
+              inputMode="decimal"
+              keyboardType="phone-pad"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Service Types
+            </Text>
+            <CustomSelectpicker
+              data={[{ label: "By Service Types", value: "" }].concat(
+                serviceTypes.map((type: any) => ({
+                  label: type.servicetype,
+                  value: type.servicetype,
+                })),
+              )}
+              selectedValue={serviceType}
+              onValueChange={(itemValue) => setServiceType(itemValue)}
+              wrapperClassName="bg-white/10 border border-custom-black rounded-lg relative p-2"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Remarks
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={remarks}
+              onChangeText={(text) => setRemarks(text)}
+              placeholder="Enter Remarks"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">Parts</Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={parts}
+              onChangeText={(text) => setParts(text)}
+              placeholder="Enter Parts"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Job Status
+            </Text>
+            <CustomSelectpicker
+              data={[{ label: "By Status", value: "" }].concat(
+                jobStatus.map((stat: any) => ({
+                  label: stat.jobstatusName,
+                  value: stat.jobstatusName,
+                })),
+              )}
+              selectedValue={status}
+              onValueChange={(itemValue) => setStatus(itemValue)}
+              wrapperClassName="bg-white/10 border border-custom-black rounded-lg relative p-2"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Model Number
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={modelNumber}
+              onChangeText={(text) => setModelNumber(text)}
+              placeholder="Enter Model Number"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              IDU Serial Number
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={iduser}
+              onChangeText={(text) => setIduser(text)}
+              placeholder="Enter IDU Serial Number"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              ODU Serial Number
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={oduser}
+              onChangeText={(text) => setOduser(text)}
+              placeholder="Enter ODU Serial Number"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Closer Code
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={closerCode}
+              onChangeText={(text) => setCloserCode(text)}
+              placeholder="Enter Closer Code"
+              keyboardType="default"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Date of Purchase
+            </Text>
+            <TouchableOpacity
+              className="border border-custom-black rounded-lg py-1 px-2"
+              onPress={() => setOpenDateofPurchase(true)}
+            >
+              <Text className="text-sm">
+                {dateofPurchase
+                  ? format(dateofPurchase, "eee do MMM yyyy")
+                  : "Select Purchase Date"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Follow-Up Date
+            </Text>
+            <TouchableOpacity
+              className="border border-custom-black rounded-lg py-1 px-2"
+              onPress={() => setOpenFollowupdate(true)}
+            >
+              <Text className="text-sm">
+                {followupdate
+                  ? format(followupdate, "eee do MMM yyyy")
+                  : "Select Follow-up Date"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              GD Date
+            </Text>
+            <TouchableOpacity
+              className="border border-custom-black rounded-lg py-1 px-2"
+              onPress={() => setOpenGddate(true)}
+            >
+              <Text className="text-sm">
+                {gddate ? format(gddate, "eee do MMM yyyy") : "Select GD Date"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">
+              Receive from Engineer
+            </Text>
+            <TextInput
+              className="border border-custom-black rounded-lg p-1 text-sm"
+              value={receivefromEngineer}
+              onChangeText={(text) => setReceivefromEngineer(text)}
+              placeholder="Enter Receive Amount from Customer"
+              inputMode="decimal"
+              keyboardType="phone-pad"
+              placeholderTextColor="#090909"
+            />
+          </View>
+          <TouchableOpacity
+            className="bg-custom-black py-2 px-4 rounded-lg my-2 flex-row items-center justify-center gap-2"
+            onPress={handleAddCall}
+            disabled={loading}
+          >
+            {loading && <Loader size="small" color="#d9d9d9" />}
+            <Text className="text-white text-sm font-medium text-center">
+              Confirm
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+        {openCallDate && (
+          <DateTimePicker
+            value={callDate || new Date()} // Ensure a valid Date object is passed
+            mode="date" // Use 'date' mode
+            display={Platform.OS === "ios" ? "spinner" : "default"} // 'spinner' for iOS, 'default' (calendar) for Android
+            onChange={(event: any, selectedDate?: Date) => {
+              if (event.type === "dismissed") {
+                setCallDate(null);
+                setOpenCallDate(false);
+                return;
+              }
+
+              const currentDate = selectedDate || callDate; // Fallback to current date if user cancels
+              setOpenCallDate(Platform.OS === "ios");
+              setCallDate(currentDate);
+            }}
+            minimumDate={new Date(1900, 0, 1)} // Example: Set minimum date
+            timeZoneName="Asia/Kolkata" // Use timeZoneName for RNDTP
+          />
+        )}
+
+        {openVisitDate && (
+          <DateTimePicker
+            value={visitDate || new Date()} // Ensure a valid Date object is passed
+            mode="date" // Use 'date' mode
+            display={Platform.OS === "ios" ? "spinner" : "default"} // 'spinner' for iOS, 'default' (calendar) for Android
+            onChange={(event: any, selectedDate?: Date) => {
+              if (event.type === "dismissed") {
+                setVisitDate(null);
+                setOpenVisitDate(false);
+                return;
+              }
+
+              const currentDate = selectedDate || visitDate; // Fallback to current date if user cancels
+              setOpenVisitDate(Platform.OS === "ios");
+              setVisitDate(currentDate);
+            }}
+            minimumDate={new Date(1900, 0, 1)} // Example: Set minimum date
+            timeZoneName="Asia/Kolkata" // Use timeZoneName for RNDTP
+          />
+        )}
+
+        {openDateofPurchase && (
+          <DateTimePicker
+            value={dateofPurchase || new Date()} // Ensure a valid Date object is passed
+            mode="date" // Use 'date' mode
+            display={Platform.OS === "ios" ? "spinner" : "default"} // 'spinner' for iOS, 'default' (calendar) for Android
+            onChange={(event: any, selectedDate?: Date) => {
+              if (event.type === "dismissed") {
+                setDateofPurchase(null);
+                setOpenDateofPurchase(false);
+                return;
+              }
+
+              const currentDate = selectedDate || dateofPurchase; // Fallback to current date if user cancels
+              setOpenDateofPurchase(Platform.OS === "ios");
+              setDateofPurchase(currentDate);
+            }}
+            minimumDate={new Date(1900, 0, 1)} // Example: Set minimum date
+            timeZoneName="Asia/Kolkata" // Use timeZoneName for RNDTP
+          />
+        )}
+
+        {openFollowupdate && (
+          <DateTimePicker
+            value={followupdate || new Date()} // Ensure a valid Date object is passed
+            mode="date" // Use 'date' mode
+            display={Platform.OS === "ios" ? "spinner" : "default"} // 'spinner' for iOS, 'default' (calendar) for Android
+            onChange={(event: any, selectedDate?: Date) => {
+              if (event.type === "dismissed") {
+                //   setFilterDate(null);
+                setFollowupdate(null);
+                setOpenFollowupdate(false);
+                return;
+              }
+
+              const currentDate = selectedDate || followupdate; // Fallback to current date if user cancels
+              setOpenFollowupdate(Platform.OS === "ios");
+              setFollowupdate(currentDate);
+            }}
+            minimumDate={new Date(1900, 0, 1)} // Example: Set minimum date
+            timeZoneName="Asia/Kolkata" // Use timeZoneName for RNDTP
+          />
+        )}
+
+        {openGddate && (
+          <DateTimePicker
+            value={gddate || new Date()} // Ensure a valid Date object is passed
+            mode="date" // Use 'date' mode
+            display={Platform.OS === "ios" ? "spinner" : "default"} // 'spinner' for iOS, 'default' (calendar) for Android
+            onChange={(event: any, selectedDate?: Date) => {
+              if (event.type === "dismissed") {
+                setGddate(null);
+                setOpenGddate(false);
+                return;
+              }
+
+              const currentDate = selectedDate || gddate; // Fallback to current date if user cancels
+              setOpenGddate(Platform.OS === "ios");
+              setGddate(currentDate);
+            }}
+            minimumDate={new Date(1900, 0, 1)} // Example: Set minimum date
+            timeZoneName="Asia/Kolkata" // Use timeZoneName for RNDTP
+          />
+        )}
+      </View>
+    </>
+  );
+};
+
+export default CallAddScreen;
