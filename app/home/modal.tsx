@@ -18,6 +18,7 @@ import Download from "@/icons/Download";
 import Copy from "@/icons/Copy";
 import { useLocalSearchParams } from "expo-router";
 import * as Clipboard from "expo-clipboard";
+import HistoryTimeline from "../../components/HistoryTimeline";
 
 const CallViewScreen = () => {
   const [callDetails, setCallDetails] = useState<any>({});
@@ -243,6 +244,7 @@ const CallViewScreen = () => {
               </Text>
             )}
           </View>
+          <HistoryTimeline history={callDetails?.history || []} />
         </ScrollView>
       )}
     </View>

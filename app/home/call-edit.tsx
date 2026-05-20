@@ -16,6 +16,7 @@ import {
   UPDATE_CALL_IMAGES,
   GET_CALL_ADD_FILTER,
 } from "@/actions/callActions";
+import { useAuth } from "@/hooks/useAuth";
 import { format } from "date-fns";
 import CustomSelectpicker from "@/ui/CustomSelectpicker";
 import Close from "@/icons/Close";
@@ -67,6 +68,7 @@ const CallEditScreen = () => {
   const [loading, setLoading] = useState(false);
 
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { user } = useAuth();
 
   const nav = useRouter();
 
@@ -325,6 +327,11 @@ const CallEditScreen = () => {
             ? parseInt(receivefromEngineer)
             : null,
         service_images: JSON.stringify(serviceImages),
+        changedBy: {
+          name: user?.engineername || user?.name || "Engineer",
+          role: "engineer",
+          userId: user?._id || user?.id || null,
+        },
       });
 
       if (success) {
