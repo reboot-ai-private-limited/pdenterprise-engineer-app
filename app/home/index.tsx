@@ -118,13 +118,13 @@ const HomeScreens = () => {
         if (col.isDate && value) {
           value = format(new Date(value), "dd-MM-yyyy");
         } else if (col.isActions) {
-          // Estimate width for action buttons (e.g., "View" + "Edit" + padding)
-          value = "View Edit"; // Sum of text lengths
-          maxWidth = Math.max(maxWidth, value.length); // Estimate for buttons + padding
+          value = "View Edit";
+          maxWidth = Math.max(maxWidth, value.length);
+        } else if ((col as any).transform) {
+          value = (col as any).transform(value);
         }
         if (value && !col.isActions) {
-          // Don't re-calculate actions width based on data value
-          maxWidth = Math.max(maxWidth, value.toString().length); // Add padding for data
+          maxWidth = Math.max(maxWidth, value.toString().length);
         }
       });
       newWidths[col.key] = maxWidth;

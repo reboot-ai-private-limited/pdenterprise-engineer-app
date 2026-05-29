@@ -74,13 +74,14 @@ export async function GET_CALLS_BY_ID(id: string) {
 
 export async function GET_CALL_ADD_FILTER() {
   try {
-    const [brandRes, productRes, warrantyRes, serviceRes, jobStatusRes] =
+    const [brandRes, productRes, warrantyRes, serviceRes, jobStatusRes, dealerRes] =
       await Promise.all([
         api.get(`/brandsadd/get`),
         api.get(`/productsadd/get`),
         api.get(`/warrantytype/get`),
         api.get(`/servicetype/get`),
         api.get(`/jobstatus/get`),
+        api.get(`/dealer/get-all`),
       ]);
     return {
       success: true,
@@ -90,6 +91,7 @@ export async function GET_CALL_ADD_FILTER() {
         warrenty: warrantyRes.data,
         service: serviceRes.data,
         status: jobStatusRes.data,
+        dealers: dealerRes.data.dealers || [],
       },
     };
   } catch (error) {

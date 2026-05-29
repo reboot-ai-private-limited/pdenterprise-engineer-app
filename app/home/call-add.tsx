@@ -22,6 +22,7 @@ const CallAddScreen = () => {
   const [warrantyTerms, setWarrantyTerms] = useState<any>([]);
   const [serviceTypes, setServiceTypes] = useState<any>([]);
   const [allProducts, setAllProducts] = useState<any>([]);
+  const [dealers, setDealers] = useState<any>([]);
 
   const [callDate, setCallDate] = useState<Date | null>(null);
   const [visitDate, setVisitDate] = useState<Date | null>(null);
@@ -47,6 +48,7 @@ const CallAddScreen = () => {
   const [followupdate, setFollowupdate] = useState<Date | null>(null);
   const [gddate, setGddate] = useState<Date | null>(null);
   const [receivefromEngineer, setReceivefromEngineer] = useState("");
+  const [dealer, setDealer] = useState("");
 
   const [openCallDate, setOpenCallDate] = useState(false);
   const [openVisitDate, setOpenVisitDate] = useState(false);
@@ -75,6 +77,7 @@ const CallAddScreen = () => {
       setWarrantyTerms(data.data?.warrenty);
       setServiceTypes(data.data?.service);
       setAllProducts(data.data?.products);
+      setDealers(data.data?.dealers ?? []);
     } catch (error) {
       console.log(error);
     }
@@ -206,6 +209,7 @@ const CallAddScreen = () => {
           receivefromEngineer && receivefromEngineer.trim()
             ? parseInt(receivefromEngineer)
             : null,
+        dealer: dealer || null,
       });
       if (success) {
         Alert.alert("Success", "Call updated successfully.");
@@ -334,6 +338,21 @@ const CallAddScreen = () => {
               placeholder="Enter Route"
               keyboardType="default"
               placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">Dealer</Text>
+            <CustomSelectpicker
+              data={[{ label: "Select Dealer", value: "" }].concat(
+                dealers.map((d: any) => ({
+                  label: `${d.name} (${d.dealerCode})`,
+                  value: d._id,
+                })),
+              )}
+              selectedValue={dealer}
+              onValueChange={(itemValue) => setDealer(itemValue)}
+              wrapperClassName="bg-white/10 border border-custom-black rounded-lg relative p-2"
+              wrapperTextClassName="text-sm text-custom-black"
             />
           </View>
           <View className="gap-2">

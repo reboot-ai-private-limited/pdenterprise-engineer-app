@@ -108,6 +108,8 @@ const TableData = ({
         let displayValue = item[col.key] ?? "N/A";
         if (col.isDate && item[col.key]) {
           displayValue = format(new Date(item[col.key]), "dd-MM-yyyy");
+        } else if (col.transform) {
+          displayValue = col.transform(item[col.key]);
         }
 
         return (

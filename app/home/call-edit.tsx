@@ -33,6 +33,7 @@ const CallEditScreen = () => {
   const [warrantyTerms, setWarrantyTerms] = useState<any>([]);
   const [serviceTypes, setServiceTypes] = useState<any>([]);
   const [allProducts, setAllProducts] = useState<any>([]);
+  const [dealers, setDealers] = useState<any>([]);
 
   const [callDate, setCallDate] = useState<Date | null>(null);
   const [visitDate, setVisitDate] = useState<Date | null>(null);
@@ -58,6 +59,7 @@ const CallEditScreen = () => {
   const [followupdate, setFollowupdate] = useState<Date | null>(null);
   const [gddate, setGddate] = useState<Date | null>(null);
   const [receivefromEngineer, setReceivefromEngineer] = useState("");
+  const [dealer, setDealer] = useState("");
 
   const [openCallDate, setOpenCallDate] = useState(false);
   const [openVisitDate, setOpenVisitDate] = useState(false);
@@ -113,6 +115,7 @@ const CallEditScreen = () => {
             );
             setGddate(data.data.gddate ? new Date(data.data.gddate) : null);
             setReceivefromEngineer(data.data.receivefromEngineer?.toString());
+            setDealer(data.data.dealer?._id ?? data.data.dealer ?? "");
             setServiceImages(data.data.service_images ?? []);
           }
         }
@@ -140,6 +143,7 @@ const CallEditScreen = () => {
       setWarrantyTerms(data.data?.warrenty);
       setServiceTypes(data.data?.service);
       setAllProducts(data.data?.products);
+      setDealers(data.data?.dealers ?? []);
     } catch (error) {
       console.log(error);
     }
@@ -326,6 +330,7 @@ const CallEditScreen = () => {
           receivefromEngineer && receivefromEngineer.trim()
             ? parseInt(receivefromEngineer)
             : null,
+        dealer: dealer || null,
         service_images: JSON.stringify(serviceImages),
         changedBy: {
           name: user?.engineername || user?.name || "Engineer",
@@ -467,6 +472,21 @@ const CallEditScreen = () => {
               placeholder="Enter Route"
               keyboardType="default"
               placeholderTextColor="#090909"
+            />
+          </View>
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-custom-black">Dealer</Text>
+            <CustomSelectpicker
+              data={[{ label: "Select Dealer", value: "" }].concat(
+                dealers.map((d: any) => ({
+                  label: `${d.name} (${d.dealerCode})`,
+                  value: d._id,
+                })),
+              )}
+              selectedValue={dealer}
+              onValueChange={(itemValue) => setDealer(itemValue)}
+              wrapperClassName="bg-white/10 border border-custom-black rounded-lg relative p-2"
+              wrapperTextClassName="text-sm text-custom-black"
             />
           </View>
           <View className="gap-2">
