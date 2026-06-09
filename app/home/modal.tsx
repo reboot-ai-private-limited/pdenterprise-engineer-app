@@ -10,15 +10,16 @@ import React, { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
 import useDialer from "@/hooks/useDialer";
 import { useRedirectToMap } from "@/hooks/useRedirectToMap";
-import useSaveToGallery from "@/hooks/useSaveToGallery";
+import useMediaViewer from "@/hooks/useMediaViewer";
 import { GET_CALLS_BY_ID } from "@/actions/callActions";
 import Loader from "@/ui/Loader";
 import { vw } from "@/hooks/useDimesions";
-import Download from "@/icons/Download";
+import Eye from "@/icons/Eye";
 import Copy from "@/icons/Copy";
 import { useLocalSearchParams } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import HistoryTimeline from "../../components/HistoryTimeline";
+import MediaViewerModal from "../../components/MediaViewerModal";
 
 const CallViewScreen = () => {
   const [callDetails, setCallDetails] = useState<any>({});
@@ -30,7 +31,7 @@ const CallViewScreen = () => {
 
   const sendToMap = useRedirectToMap();
 
-  const { downloadAndSave, downloading } = useSaveToGallery();
+  const { visible, media, openMedia, closeMedia } = useMediaViewer();
 
   const load = useCallback(
     async function () {
@@ -64,11 +65,8 @@ const CallViewScreen = () => {
     Alert.alert("Copied!", "Text has been copied to your clipboard.");
   };
 
-  const handleDownload = async (url: string) => {
-    await downloadAndSave(url, {
-      fileName: "service",
-      saveToGallery: true,
-    });
+  const handleViewMedia = (url: string) => {
+    openMedia(url);
   };
 
   if (loading) {
@@ -230,11 +228,10 @@ const CallViewScreen = () => {
                     resizeMode="cover"
                   />
                   <TouchableOpacity
-                    disabled={downloading}
                     className="absolute top-1 right-1 bg-green-500/50 p-1 rounded-full"
-                    onPress={() => handleDownload(image.secure_url)}
+                    onPress={() => handleViewMedia(image.secure_url)}
                   >
-                    <Download width={vw(4.5)} height={vw(4.5)} />
+                    <Eye width={vw(4.5)} height={vw(4.5)} color="#fff" />
                   </TouchableOpacity>
                 </View>
               ))
@@ -245,6 +242,12 @@ const CallViewScreen = () => {
             )}
           </View>
           <HistoryTimeline history={callDetails?.history || []} />
+          <MediaViewerModal
+            visible={visible}
+            url={media?.url ?? null}
+            type={media?.type ?? null}
+            onClose={closeMedia}
+          />
         </ScrollView>
       )}
     </View>

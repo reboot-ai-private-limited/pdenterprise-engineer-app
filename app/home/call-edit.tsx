@@ -230,6 +230,10 @@ const CallEditScreen = () => {
         }
       }
 
+      if (dealer) {
+        formData.append("dealer", dealer);
+      }
+
       const { success } = await UPDATE_CALL_IMAGES(id, formData);
 
       if (success) {
