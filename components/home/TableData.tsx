@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, Alert, Pressable } from "react-native";
-import React from "react";
+import React, { useState } from "react";
 import { format } from "date-fns";
 import columnConfig from "../../config/tableColumn.config";
 import * as Clipboard from "expo-clipboard";
@@ -10,6 +10,8 @@ import Location from "../../icons/Location";
 import { useCurrentLocation } from "../../hooks/useCurrentLocation";
 import { UPDATE_CALL } from "../../actions/callActions";
 import { useRouter } from "expo-router";
+import * as ExpoLocation from "expo-location";
+import LocationDisclosureModal from "../LocationDisclosureModal";
 
 const TableData = ({
   item,
@@ -25,6 +27,7 @@ const TableData = ({
   refresh?: () => void;
 }) => {
   const nav = useRouter();
+  const [showLocationDisclosure, setShowLocationDisclosure] = useState(false);
 
   const handleCopy = async () => {
     const leadText = `Customer Name: ${item.customerName}\nContact Number: ${item.contactNumber}\nBrand: ${item.brandName}\nCall Number: ${item.callNumber}\nAddress: ${item.address}\nRoute: ${item.route}
@@ -34,7 +37,7 @@ const TableData = ({
     Alert.alert("Copied!", "Text has been copied to your clipboard.");
   };
 
-  const handleUpdateLocation = async () => {
+  const proceedWithLocationUpdate = async () => {
     try {
       const myLoc = await useCurrentLocation();
       const { latitude, longitude } = myLoc.coords;
@@ -58,6 +61,20 @@ const TableData = ({
         "Error",
         error instanceof Error ? error.message : "Unknown error occurred",
       );
+    }
+  };
+
+  const handleUpdateLocation = async () => {
+    try {
+      const { status } = await ExpoLocation.getForegroundPermissionsAsync();
+      if (status === "granted") {
+        await proceedWithLocationUpdate();
+      } else {
+        setShowLocationDisclosure(true);
+      }
+    } catch (error) {
+      console.log(error);
+      setShowLocationDisclosure(true);
     }
   };
 
@@ -123,6 +140,22 @@ const TableData = ({
           </Text>
         );
       })}
+      <LocationDisclosureModal
+        visible={showLocationDisclosure}
+        onAccept={() => {
+          setShowLocationDisclosure(false);
+          setTimeout(async () => {
+            await proceedWithLocationUpdate();
+          }, 300);
+        }}
+        onDeny={() => {
+          setShowLocationDisclosure(false);
+          Alert.alert(
+            "Permission Denied",
+            "Location permission is required to track your position for check-in."
+          );
+        }}
+      />
     </Pressable>
   );
 };

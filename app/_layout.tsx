@@ -116,40 +116,7 @@ function setupNotificationListeners() {
   };
 }
 
-const requestLocationPermission = async (): Promise<boolean> => {
-  if (Platform.OS === "android") {
-    try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        {
-          title: "Location Permission",
-          message:
-            "This app needs access to your location to show your position on the map.",
-          buttonNeutral: "Ask Me Later",
-          buttonNegative: "Cancel",
-          buttonPositive: "OK",
-        },
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        console.log("Location permission granted");
-        return true;
-      } else {
-        console.log("Location permission denied");
-        Alert.alert(
-          "Permission Denied",
-          "Location permission is required to track your position.",
-        );
-        return false;
-      }
-    } catch (err: any) {
-      console.warn("Permission request error:", err);
-      return false;
-    }
-  }
-  // iOS handles permissions differently; the prompt usually appears on first access.
-  // Ensure Info.plist is configured.
-  return true;
-};
+
 
 export default function RootLayout() {
   useEffect(() => {
@@ -161,7 +128,6 @@ export default function RootLayout() {
       // Small delay to ensure Activity is fully attached before native prompts
       setTimeout(() => {
         requestUserPermissionAndToken();
-        requestLocationPermission();
       }, 500);
       
       unsubscribeMessagingListeners = setupNotificationListeners();
