@@ -39,7 +39,7 @@ const LocationDisclosureModal = ({
             <View className="flex-row items-start mb-3">
               <Text className="text-blue-500 mr-2 text-base">•</Text>
               <Text className="text-gray-700 text-sm flex-1 font-medium">
-                Record Check-in Location:
+                Record Service Visit Location:
                 <Text className="font-normal text-gray-600"> When you visit a customer site for a service call, your exact location is saved to verify your presence on-site.</Text>
               </Text>
             </View>
@@ -48,7 +48,7 @@ const LocationDisclosureModal = ({
               <Text className="text-blue-500 mr-2 text-base">•</Text>
               <Text className="text-gray-700 text-sm flex-1 font-medium">
                 Service Verification:
-                <Text className="font-normal text-gray-600"> Helps supervisors and administrators confirm service assignments are resolved at the actual client address.</Text>
+                <Text className="font-normal text-gray-600"> Used only to save the service location for the assigned customer visit and future service reference.</Text>
               </Text>
             </View>
             
