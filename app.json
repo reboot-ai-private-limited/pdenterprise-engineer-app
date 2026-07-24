@@ -2,7 +2,7 @@
   "expo": {
     "name": "pdenterprise",
     "slug": "pdenterprise",
-    "version": "1.0.5",
+    "version": "1.0.7",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pdenterprise",
@@ -26,7 +26,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.pdenterprise",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 5,
+      "versionCode": 7,
       "intentFilters": [
         {
           "action": "DIAL",

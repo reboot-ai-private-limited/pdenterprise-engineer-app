@@ -13,9 +13,10 @@ export async function LOG_IN({
       password,
     });
     return { success: true, data: response.data };
-  } catch (error) {
+  } catch (error: any) {
     console.log(error);
-    return { success: false, data: null };
+    const message = error.response?.data?.message || "An unexpected error occurred";
+    return { success: false, data: null, message };
   }
 }
 
@@ -33,9 +34,10 @@ export async function LOG_IN_WITH_OTP({
     });
     console.log(data);
     return { success: true, data };
-  } catch (error) {
+  } catch (error: any) {
     console.log(error);
-    return { success: false, data: null };
+    const message = error.response?.data?.message || "An unexpected error occurred";
+    return { success: false, data: null, message };
   }
 }
 

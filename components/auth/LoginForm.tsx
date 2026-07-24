@@ -32,7 +32,7 @@ const LoginForm = () => {
 
   // Timer logic
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (isTimerActive && timer > 0) {
       interval = setInterval(() => {
         setTimer((prev) => prev - 1);
@@ -76,16 +76,23 @@ const LoginForm = () => {
     }
 
     setLoading(true);
-    const { success, data } = await LOG_IN_WITH_OTP({ mobile, otp });
+    const response = await LOG_IN_WITH_OTP({ mobile, otp });
     setLoading(false);
 
-    if (!success) {
-      return Alert.alert("Error", "Failed to login. Please try again.");
+    if (!response.success) {
+      return Alert.alert("Login Failed", response.message || "Failed to login. Please try again.");
     }
-    const fcmToken = await messaging().getToken();
+
+    let fcmToken = "";
+    try {
+      fcmToken = await messaging().getToken();
+    } catch (e) {
+      console.log("FCM Token error, proceeding without token", e);
+    }
+
     await Promise.all([
-      login({ user: data.user, token: data.token }),
-      UPDATE_ENGINEER(data.user._id, fcmToken),
+      login({ user: response.data.user, token: response.data.token }),
+      UPDATE_ENGINEER(response.data.user._id, fcmToken),
     ]);
     nav.push("/home");
   };
