@@ -1,8 +1,14 @@
 import api from '../config/axios.config';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 
-export async function GET_CALL_FILTERS() {
+// engineerId: only list the routes this engineer has calls on
+export async function GET_CALL_FILTERS(engineerId?: string) {
   try {
-    const { data } = await api.get('/calldetails/filters');
+    const { data } = await api.get('/calldetails/filters', {
+      params: { engineer: engineerId },
+    });
     const productNames = await api.get('/productsadd/get');
 
     return { success: true, data: { ...data, products: productNames.data } };
@@ -22,6 +28,7 @@ export async function GET_CALLS({
   serviceType,
   number,
   engineer,
+  route,
   startCallDate,
   endCallDate,
 }: {
@@ -34,6 +41,7 @@ export async function GET_CALLS({
   serviceType?: string;
   number?: string;
   engineer?: string;
+  route?: string; // comma separated list of routes
   startCallDate?: string;
   endCallDate?: string;
 }) {
@@ -49,6 +57,7 @@ export async function GET_CALLS({
         serviceType,
         number,
         engineer,
+        route: route || undefined,
         startCallDate,
         endCallDate,
       },
@@ -131,5 +140,52 @@ export async function ADD_NEW_CALL(data: any) {
   } catch (error) {
     console.log(error);
     return { success: false, data: null };
+  }
+}
+
+/**
+ * Download the logged-in engineer's calls for the chosen routes as an Excel file and open the share sheet.
+ * The server only ever returns the calling engineer's own calls.
+ */
+export async function DOWNLOAD_ROUTE_CALLS(
+  routes: string[],
+  includeClosed = false,
+): Promise<{ success: boolean; message?: string }> {
+  try {
+    if (!routes.length) return { success: false, message: 'Select at least one route' };
+    const token = await AsyncStorage.getItem('token');
+    if (!token) return { success: false, message: 'Please login again' };
+
+    const base = (api.defaults.baseURL || '').replace(/\/$/, '');
+    const url =
+      `${base}/calldetails/export-mine?routes=${encodeURIComponent(routes.join(','))}` +
+      (includeClosed ? '&includeClosed=true' : '');
+    const fileUri = `${FileSystem.cacheDirectory}my-calls-${Date.now()}.xlsx`;
+
+    const res = await FileSystem.downloadAsync(url, fileUri, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (res.status !== 200) {
+      let message = 'Download failed';
+      try {
+        message = JSON.parse(await FileSystem.readAsStringAsync(res.uri)).message || message;
+      } catch {}
+      await FileSystem.deleteAsync(res.uri, { idempotent: true });
+      return { success: false, message };
+    }
+
+    if (!(await Sharing.isAvailableAsync())) {
+      return { success: true, message: `Saved to ${res.uri}` };
+    }
+    await Sharing.shareAsync(res.uri, {
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      dialogTitle: 'My calls',
+      UTI: 'org.openxmlformats.spreadsheetml.sheet',
+    });
+    return { success: true };
+  } catch (error) {
+    console.log(error);
+    return { success: false, message: 'Download failed' };
   }
 }

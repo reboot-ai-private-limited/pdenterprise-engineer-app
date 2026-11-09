@@ -1,7 +1,9 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import React, { useCallback, useEffect, useState } from "react";
-import { Platform, TextInput, View } from "react-native";
-import { GET_CALL_FILTERS } from "../../actions/callActions";
+import { Alert, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { DOWNLOAD_ROUTE_CALLS, GET_CALL_FILTERS } from "../../actions/callActions";
+import { useAuth } from "../../hooks/useAuth";
+import SearchableMultiSelect from "../../ui/SearchableMultiSelect";
 import { vw } from "../../hooks/useDimesions";
 import CustomSelectpicker from "../../ui/CustomSelectpicker";
 
@@ -15,6 +17,8 @@ const HomeFilter = ({
   searchFilter,
   setSearchFilter,
   setIsSearched,
+  route,
+  setRoute,
 }: {
   status: string;
   setStatus: (arg: string) => void;
@@ -27,15 +31,20 @@ const HomeFilter = ({
   productName: string;
   setProductName: (arg: string) => void;
   setIsSearched: (arg: boolean) => void;
+  route: string[];
+  setRoute: (arg: string[]) => void;
 }) => {
   const [jobStatus, setJobStatus] = useState([]);
   const [productNames, setProductNames] = useState<any>([]);
+  const [routes, setRoutes] = useState<string[]>([]);
+  const [downloading, setDownloading] = useState(false);
+  const { user } = useAuth();
   const [openCallStartDate, setOpenCallStartDate] = useState(false);
   const [openCallEndDate, setOpenCallEndDate] = useState(false);
 
   const loadFilters = useCallback(async function () {
     try {
-      const data = await GET_CALL_FILTERS();
+      const data = await GET_CALL_FILTERS(user?._id);
       setJobStatus(
         data.data.jobStatuss.filter(
           (item: any) =>
@@ -43,14 +52,22 @@ const HomeFilter = ({
         ),
       );
       setProductNames(data.data.products);
+      setRoutes(data.data.routes || []);
     } catch (error) {
       console.log(error);
     }
-  }, []);
+  }, [user?._id]);
 
   useEffect(() => {
     loadFilters();
-  }, []);
+  }, [loadFilters]);
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    const result = await DOWNLOAD_ROUTE_CALLS(route);
+    setDownloading(false);
+    if (!result.success) Alert.alert("Download", result.message || "Download failed");
+  };
 
   return (
     <>
@@ -118,6 +135,26 @@ const HomeFilter = ({
           style={{ width: vw(91) }}
           wrapperClassName="bg-white/10 border border-custom-black rounded-2xl relative p-2"
         />
+        <SearchableMultiSelect
+          title="By Route"
+          placeholder="Search route"
+          options={routes}
+          selected={route}
+          onChange={setRoute}
+          style={{ width: vw(route.length ? 62 : 91) }}
+        />
+        {route.length > 0 && (
+          <TouchableOpacity
+            onPress={handleDownload}
+            disabled={downloading}
+            className="bg-black rounded-2xl justify-center items-center px-3"
+            style={{ width: vw(28), opacity: downloading ? 0.6 : 1 }}
+          >
+            <Text className="text-white text-sm font-medium">
+              {downloading ? "Preparing..." : "Download"}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {openCallStartDate && (

@@ -23,6 +23,7 @@ const HomeScreens = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [productNames, setProductNames] = useState("");
   const [jobStatus, setJobStatus] = useState("");
+  const [route, setRoute] = useState<string[]>([]);
   const [startCallDate, setStartCallDate] = useState<Date | null>(null);
   const [endCallDate, setEndCallDate] = useState<Date | null>(null);
   const [searchFilter, setSearchFilter] = useState("");
@@ -48,6 +49,7 @@ const HomeScreens = () => {
         const { success, data } = await GET_CALLS({
           engineer: searchFilter ? undefined : user?._id,
           jobStatus,
+          route: route.join(","),
           startCallDate: startCallDate
             ? format(startCallDate, "yyyy-MM-dd")
             : undefined,
@@ -83,6 +85,7 @@ const HomeScreens = () => {
     [
       user,
       jobStatus,
+      route,
       productNames,
       startCallDate,
       endCallDate,
@@ -103,7 +106,7 @@ const HomeScreens = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [productNames, jobStatus, startCallDate, endCallDate, searchFilter]);
+  }, [productNames, jobStatus, route, startCallDate, endCallDate, searchFilter]);
 
   useEffect(() => {
     const newWidths: Record<string, number> = {};
@@ -155,6 +158,8 @@ const HomeScreens = () => {
         setSearchFilter={setSearchFilter}
         searchFilter={searchFilter}
         setIsSearched={setIsSearched}
+        route={route}
+        setRoute={setRoute}
       />
       <DataTable columnWidths={calculatedColumnWidths}>
         {allCalls.length <= 0 ? (
@@ -191,6 +196,7 @@ const HomeScreens = () => {
               setCurrentPage(1);
               setProductNames("");
               setJobStatus("");
+              setRoute([]);
               setStartCallDate(null);
               setEndCallDate(null);
               setSearchFilter("");
