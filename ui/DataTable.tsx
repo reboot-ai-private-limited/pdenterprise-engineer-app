@@ -1,4 +1,4 @@
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, ScrollViewInstance } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import columnConfig from '../config/tableColumn.config';
 
@@ -9,7 +9,7 @@ const DataTable = ({
   columnWidths: { [key: string]: number };
   children: React.ReactNode | React.ReactNode[];
 }) => {
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
 
   const [scrollViewWidth, setScrollViewWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);

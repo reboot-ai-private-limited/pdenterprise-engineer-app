@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { LOG_IN, UPDATE_ENGINEER } from "../../actions/authActions";
 import { useAuth } from "../../hooks/useAuth";
-import messaging from "@react-native-firebase/messaging";
+import { messaging } from "@/hooks/messaging";
 import Eye from "../../icons/Eye";
 import EyeSlash from "../../icons/EyeSlash";
 import Loader from "../../ui/Loader";
@@ -47,14 +47,14 @@ export default function LoginWithOTP({ isOpen, onClose }: LoginModalProps) {
       
       let fcmToken = "";
       try {
-        fcmToken = await messaging().getToken();
+        if (messaging) fcmToken = await messaging().getToken();
       } catch (e) {
         console.log("FCM Token error, proceeding without token", e);
       }
 
       await Promise.all([
         login({ user: response.data.user, token: response.data.token }),
-        UPDATE_ENGINEER(response.data.user._id, fcmToken),
+        messaging && UPDATE_ENGINEER(response.data.user._id, fcmToken),
       ]);
       nav.push("/home");
       onClose();

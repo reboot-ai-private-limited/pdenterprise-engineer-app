@@ -917,7 +917,7 @@ const VideoPlayerComponent = ({ sourceUri }: { sourceUri: string }) => {
     <VideoView
       player={player}
       style={{ width: vw(40.5), height: vh(20.5) }}
-      allowsFullscreen
+      fullscreenOptions={{ enable: true }}
       allowsPictureInPicture
     />
   );

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useEffect, useReducer, useState } from 'react';
 import { GET_CURRENT_USER, UPDATE_ENGINEER } from '../actions/authActions';
-import messaging from '@react-native-firebase/messaging';
+import { messaging } from '@/hooks/messaging';
 
 interface AuthState {
   user: any | null;
@@ -54,11 +54,12 @@ export default function AuthProvider({ children }: any) {
 
         const [freshUser, fcmToken] = await Promise.all([
           GET_CURRENT_USER(userId.id),
-          messaging().getToken(),
+          messaging ? messaging().getToken() : null,
         ]);
 
         if (freshUser.success) {
-          if (freshUser.data && freshUser.data?.apptoken !== fcmToken) {
+          // null in Expo Go: keep the token already saved for this engineer
+          if (fcmToken !== null && freshUser.data && freshUser.data?.apptoken !== fcmToken) {
             await UPDATE_ENGINEER(freshUser.data._id, fcmToken);
           }
           dispatch({

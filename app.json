@@ -7,7 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "pdenterprise",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.pdenterprise",
@@ -22,7 +21,6 @@
         "backgroundImage": "./assets/images/icon.png",
         "monochromeImage": "./assets/images/icon.png"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.pdenterprise",
       "googleServicesFile": "./google-services.json",

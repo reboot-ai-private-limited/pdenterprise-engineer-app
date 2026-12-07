@@ -4,7 +4,6 @@ import Logo from "../../icons/Logo";
 import Bell from "../../icons/Bell";
 import Logout from "../../icons/Logout";
 import { useAuth } from "../../hooks/useAuth";
-import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { UPDATE_ENGINEER } from "../../actions/authActions";
 import CenteredModal from "../../ui/CenteredModal";
 import NotificationModal from "./NotificationModal";

@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback } from 'react'
-import { View, NativeSyntheticEvent, NativeTouchEvent } from 'react-native'
+import { NativeSyntheticEvent, NativeTouchEvent, ViewInstance } from 'react-native'
 
 interface Layout {
   x: number
@@ -18,7 +18,7 @@ interface Layout {
  *
  * @param {() => void} callback - The function to call when an outside touch is detected.
  * @returns {{
- * ref: React.RefObject<View>,
+ * ref: React.RefObject<ViewInstance>,
  * handleTouch: (event: NativeSyntheticEvent<NativeTouchEvent>) => void
  * }} An object containing:
  * - `ref`: A React ref object that should be attached to the element you want to monitor.
@@ -28,7 +28,7 @@ interface Layout {
  */
 function useTouchOutside(callback: () => void) {
   // Create the ref internally within the hook
-  const targetRef = useRef<View>(null)
+  const targetRef = useRef<ViewInstance>(null)
 
   // Store the layout (position and dimensions) of the target element.
   const targetLayout = useRef<Layout | null>(null)

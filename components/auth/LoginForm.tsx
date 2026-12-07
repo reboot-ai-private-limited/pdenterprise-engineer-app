@@ -11,7 +11,7 @@ import React, { useEffect, useState } from "react";
 
 import { useAuth } from "../../hooks/useAuth";
 import { LOG_IN_WITH_OTP, UPDATE_ENGINEER } from "../../actions/authActions";
-import messaging from "@react-native-firebase/messaging";
+import { messaging } from "@/hooks/messaging";
 import { CALL_LOGIN_OTP, RESEND_LOGIN_OTP } from "../../actions/otpAction";
 import Loader from "../../ui/Loader";
 import { useRouter } from "expo-router";
@@ -85,14 +85,14 @@ const LoginForm = () => {
 
     let fcmToken = "";
     try {
-      fcmToken = await messaging().getToken();
+      if (messaging) fcmToken = await messaging().getToken();
     } catch (e) {
       console.log("FCM Token error, proceeding without token", e);
     }
 
     await Promise.all([
       login({ user: response.data.user, token: response.data.token }),
-      UPDATE_ENGINEER(response.data.user._id, fcmToken),
+      messaging && UPDATE_ENGINEER(response.data.user._id, fcmToken),
     ]);
     nav.push("/home");
   };

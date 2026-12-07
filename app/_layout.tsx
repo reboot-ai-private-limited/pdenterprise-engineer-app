@@ -1,7 +1,7 @@
 import "../globals.css";
 import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import messaging from "@react-native-firebase/messaging";
+import { messaging } from "@/hooks/messaging";
 import "react-native-reanimated";
 
 import { Alert, BackHandler, PermissionsAndroid, Platform } from "react-native";
@@ -16,7 +16,7 @@ SplashScreen.setOptions({
 });
 
 try {
-  messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+  messaging?.().setBackgroundMessageHandler(async (remoteMessage) => {
     console.log("Message handled in the background!", remoteMessage);
     // You can perform background tasks here, e.g., data fetching, showing local notifications
     // For displaying a notification, you typically construct a local notification here
@@ -34,6 +34,7 @@ try {
 }
 
 async function requestUserPermissionAndToken() {
+  if (!messaging) return;
   try {
     const authStatus = await messaging().requestPermission();
     const enabled =
@@ -84,6 +85,7 @@ async function requestUserPermissionAndToken() {
 }
 
 function setupNotificationListeners() {
+  if (!messaging) return () => {};
   try {
     // Listen for messages when the app is in the foreground (open and active)
     const unsubscribeForeground = messaging().onMessage(async (remoteMessage) => {
@@ -183,7 +185,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar backgroundColor="white" style="dark" />
+      <StatusBar style="dark" />
       <SafeAreaView className="flex-1 justify-center bg-white">
         <AuthProvider>
           <Slot />

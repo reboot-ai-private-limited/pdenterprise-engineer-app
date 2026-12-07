@@ -2,6 +2,10 @@ import api from '../config/axios.config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
+import { format } from 'date-fns';
+
+// the engineer only sees calls up to today (the phone's date), never future visits
+const today = () => format(new Date(), 'yyyy-MM-dd');
 
 // engineerId: only list the routes this engineer has calls on
 export async function GET_CALL_FILTERS(engineerId?: string) {
@@ -60,6 +64,7 @@ export async function GET_CALLS({
         route: route || undefined,
         startCallDate,
         endCallDate,
+        visitUpTo: today(),
       },
     });
     const data = response.data;
@@ -158,7 +163,7 @@ export async function DOWNLOAD_ROUTE_CALLS(
 
     const base = (api.defaults.baseURL || '').replace(/\/$/, '');
     const url =
-      `${base}/calldetails/export-mine?routes=${encodeURIComponent(routes.join(','))}` +
+      `${base}/calldetails/export-mine?routes=${encodeURIComponent(routes.join(','))}&visitUpTo=${today()}` +
       (includeClosed ? '&includeClosed=true' : '');
     const fileUri = `${FileSystem.cacheDirectory}my-calls-${Date.now()}.xlsx`;
 

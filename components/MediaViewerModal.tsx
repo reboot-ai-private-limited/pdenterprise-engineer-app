@@ -27,7 +27,7 @@ const VideoPlayer = ({ url }: { url: string }) => {
     <VideoView
       player={player}
       style={{ width, height: height * 0.6 }}
-      allowsFullscreen
+      fullscreenOptions={{ enable: true }}
       allowsPictureInPicture
     />
   );
